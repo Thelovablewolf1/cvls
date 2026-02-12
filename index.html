@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>CVLS | Premier Software & Digital Solutions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- VARIABLES ---------- */
+        :root {
+            --primary-black: #0A0A0A;
+            --secondary-black: #151515;
+            --dark-black: #050505;
+            --gold: #D4AF37;
+            --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            --gold-light: #E6C158;
+            --dark-grey: #1E1E1E;
+            --medium-grey: #2D2D2D;
+            --text-light: #FFFFFF;
+            --text-dark: #111111;
+            --shadow: 0 10px 30px rgba(0,0,0,0.2);
+            --shadow-lg: 0 20px 50px rgba(0,0,0,0.3);
+            --transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            --border-radius: 12px;
+            --border-radius-lg: 20px;
+            --accent-purple: #8B5CF6;
+            --accent-cyan: #06B6D4;
+        }
+
+        /* ---------- RESET ---------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html { 
+            scroll-behavior: smooth; 
+            scroll-padding-top: 80px; 
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.7; 
+            color: var(--text-light); 
+            background: var(--primary-black); 
+            overflow-x: hidden; 
+        }
+
+        /* ---------- CUSTOM CURSOR ---------- */
+        @media (min-width: 769px) {
+            body { cursor: none; }
+            #cursor, #cursor-dot { display: block; }
+        }
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            #cursor, #cursor-dot { display: none; }
+        }
+
+        #cursor {
+            width: 12px; height: 12px;
+            border: 1.5px solid var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+            mix-blend-mode: difference;
+        }
+
+        #cursor-dot {
+            width: 3px; height: 3px;
+            background: var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10001;
+        }
+
+        /* ---------- BACKGROUND ---------- */
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03; pointer-events: none; z-index: -2;
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            opacity: 0.3; animation: floatSubtle 30s ease-in-out infinite;
+        }
+        .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, var(--gold) 0%, transparent 70%); top: -200px; right: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, var(--accent-purple) 0%, transparent 70%); bottom: -150px; left: -100px; animation-delay: 10s; }
+        .orb-3 { width: 400px; height: 400px; background: radial-gradient(circle, var(--accent-cyan) 0%, transparent 70%); top: 40%; left: 50%; animation-delay: 20s; }
+        
+        @keyframes floatSubtle {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(20px,-20px) scale(1.03); }
+            66% { transform: translate(-10px,15px) scale(0.98); }
+        }
+
+        .grid-overlay {
+            position: fixed; inset: 0;
+            background-image: linear-gradient(var(--medium-grey) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--medium-grey) 1px, transparent 1px);
+            background-size: 100px 100px; opacity: 0.02; z-index: -1; pointer-events: none;
+        }
+
+        /* ---------- TYPOGRAPHY ---------- */
+        h1, h2, h3, h4, h5 { font-family: 'Playfair Display', serif; font-weight: 700; line-height: 1.2; margin-bottom: 1.5rem; }
+        h1 { font-size: clamp(2.5rem,5vw,4.5rem); letter-spacing: -0.5px; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 2rem; }
+        h2 { font-size: clamp(2rem,4vw,3.5rem); position: relative; display: inline-block; margin-bottom: 3rem; }
+        h2:after { content: ''; position: absolute; left: 0; bottom: -15px; width: 100px; height: 5px; background: var(--gold-gradient); border-radius: 5px; }
+        h3 { font-size: clamp(1.5rem,2.5vw,2.2rem); }
+        .section-subtitle { font-size: clamp(1rem,2vw,1.2rem); color: rgba(255,255,255,0.7); max-width: 700px; margin: 0 auto 4rem; text-align: center; line-height: 1.8; }
+        .gold-text { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        p { margin-bottom: 1.5rem; font-size: clamp(1rem,1.5vw,1.15rem); color: rgba(255,255,255,0.85); }
+
+        /* ---------- CONTAINER ---------- */
+        .container { width: 90%; max-width: 1400px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+        section { padding: clamp(80px,10vw,140px) 0; position: relative; }
+
+        /* ---------- BUTTONS ---------- */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            background: var(--gold-gradient); color: var(--text-dark);
+            padding: clamp(14px,2vw,18px) clamp(30px,3vw,40px);
+            border-radius: var(--border-radius); text-decoration: none; font-weight: 600;
+            font-family: 'Inter', sans-serif; border: none; cursor: pointer;
+            transition: var(--transition); font-size: clamp(1rem,1.5vw,1.1rem);
+            position: relative; overflow: hidden; z-index: 1;
+        }
+        .btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.7s; z-index: -1;
+        }
+        .btn:hover::before { left: 100%; }
+        .btn:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .btn-outline { background: transparent; border: 2px solid var(--gold); color: var(--gold); }
+        .btn-outline:hover { background: var(--gold-gradient); color: var(--text-dark); border-color: transparent; }
+
+        /* ---------- HEADER ---------- */
+        header {
+            background: rgba(10,10,10,0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            position: fixed; width: 100%; z-index: 1000; padding: 8px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2); border-bottom: 1px solid rgba(212,175,55,0.15);
+            transition: all 0.3s ease;
+        }
+        @media (min-width: 375px) { header { padding: 10px 0; } }
+        @media (min-width: 414px) { header { padding: 12px 0; } }
+        @media (min-width: 769px) { header { padding: 12px 0; background: rgba(10,10,10,0.95); backdrop-filter: blur(10px); } }
+        @media (min-width: 1024px) { header { padding: 14px 0; } }
+        @media (min-width: 1440px) { header { padding: 16px 0; } }
+
+        .header-container { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        
+        /* ----- LOGO WITH INLINE SVG (NO EXTERNAL FILE) ----- */
+        .logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .logo-svg { width: 40px; height: 50px; display: flex; align-items: center; justify-content: center; }
+        .logo-svg svg { width: 100%; height: 100%; display: block; }
+        @media (min-width: 375px) { .logo-svg { width: 45px; height: 55px; } }
+        @media (min-width: 414px) { .logo-svg { width: 50px; height: 60px; } }
+        @media (min-width: 480px) { .logo-svg { width: 55px; height: 65px; } }
+        @media (min-width: 600px) { .logo-svg { width: 60px; height: 75px; } }
+        @media (min-width: 769px) { .logo-svg { width: 40px; height: 50px; } }
+        @media (min-width: 1024px) { .logo-svg { width: 42px; height: 52px; } }
+
+        .logo-text { display: flex; flex-direction: column; }
+        .logo-text h1 { font-size: 1.3rem; margin-bottom: 0; line-height: 1.2; }
+        @media (min-width: 769px) { .logo-text h1 { font-size: 1.4rem; } }
+        @media (min-width: 1024px) { .logo-text h1 { font-size: 1.5rem; } }
+        .logo-text span { font-size: 0.7rem; color: rgba(255,255,255,0.8); font-weight: 300; letter-spacing: 0.5px; display: none; }
+        @media (min-width: 480px) { .logo-text span { display: block; } }
+        @media (min-width: 769px) { .logo-text span { font-size: 0.75rem; letter-spacing: 1px; } }
+
+        .header-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .header-actions .btn { padding: 10px 20px; font-size: 0.9rem; display: none; }
+        @media (min-width: 480px) { .header-actions .btn { display: inline-flex; } }
+        @media (min-width: 769px) { .header-actions .btn { padding: 10px 24px; } }
+        @media (min-width: 1024px) { .header-actions .btn { padding: 12px 28px; font-size: 0.95rem; } }
+
+        /* ---------- NAVIGATION ---------- */
+        nav {
+            position: fixed; top: 64px; left: 0; width: 100%;
+            background: rgba(10,10,10,0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 20px; transform: translateY(-150%); opacity: 0; visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            border-bottom: 1px solid rgba(212,175,55,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 999;
+        }
+        nav.active { transform: translateY(0); opacity: 1; visibility: visible; }
+        @media (min-width: 769px) {
+            nav { position: relative; top: 0; width: auto; background: none; backdrop-filter: none; padding: 0; transform: none; opacity: 1; visibility: visible; border-bottom: none; box-shadow: none; }
+        }
+
+        nav ul { display: flex; flex-direction: column; list-style: none; gap: 20px; text-align: center; }
+        @media (min-width: 769px) { nav ul { flex-direction: row; gap: 30px; } }
+
+        nav ul li a {
+            color: var(--text-light); text-decoration: none; font-weight: 600;
+            font-size: 1.2rem; transition: var(--transition); position: relative;
+            padding: 12px 0; display: block; border-bottom: 1px solid rgba(212,175,55,0.1);
+        }
+        @media (min-width: 769px) {
+            nav ul li a { font-size: 0.95rem; padding: 6px 0; display: inline-block; border-bottom: none; }
+        }
+        nav ul li a::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px;
+            background: var(--gold-gradient); transition: all 0.3s ease; transform: translateX(-50%);
+        }
+        @media (min-width: 769px) { nav ul li a::after { left: 0; transform: none; } }
+        nav ul li a:hover::after, nav ul li a.active::after { width: 80px; }
+        @media (min-width: 769px) { nav ul li a:hover::after, nav ul li a.active::after { width: 100%; } }
+        nav ul li a:hover, nav ul li a.active { color: var(--gold-light); }
+
+        /* ---------- MOBILE MENU BUTTON ---------- */
+        .mobile-menu-btn {
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3);
+            color: var(--gold); font-size: 1.5rem; width: 44px; height: 44px;
+            border-radius: 12px; transition: var(--transition); cursor: pointer;
+        }
+        @media (max-width: 576px) { .mobile-menu-btn { width: 40px; height: 40px; font-size: 1.3rem; } }
+        @media (max-width: 400px) { .mobile-menu-btn { width: 36px; height: 36px; font-size: 1.2rem; } }
+        @media (min-width: 769px) { .mobile-menu-btn { display: none; } }
+        .mobile-menu-btn:hover { background: rgba(212,175,55,0.2); border-color: var(--gold); }
+        .mobile-menu-btn i { pointer-events: none; }
+
+        /* ---------- HERO SECTION ---------- */
+        .hero { min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; padding: 0; }
+        .hero .container { margin-top: 100px; }
+        @media (min-width: 769px) { .hero .container { margin-top: 120px; } }
+        @media (min-width: 1024px) { .hero .container { margin-top: 130px; } }
+        @media (max-width: 768px) { 
+            .hero { min-height: auto; height: auto; padding: 0; } 
+            .hero .container { margin-top: 90px; margin-bottom: 60px; } 
+        }
+        @media (max-width: 576px) { .hero .container { margin-top: 80px; } }
+        @media (max-width: 400px) { .hero .container { margin-top: 70px; } }
+        @media (max-height: 600px) and (orientation: landscape) { .hero .container { margin-top: 70px; } }
+
+        .hero-container { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px,5vw,80px); align-items: center; }
+        @media (max-width: 992px) { .hero-container { grid-template-columns: 1fr; text-align: center; } }
+
+        .hero-content h1 { font-size: clamp(2.5rem,6vw,5rem); line-height: 1.1; margin-bottom: 2.5rem; }
+        @media (max-width: 768px) { .hero-content h1 { font-size: 2.2rem; margin-bottom: 1.5rem; } }
+        @media (max-width: 576px) { .hero-content h1 { font-size: 1.8rem; } }
+        @media (max-width: 400px) { .hero-content h1 { font-size: 1.6rem; } }
+
+        .hero-content p { font-size: clamp(1rem,1.8vw,1.3rem); margin-bottom: 3rem; max-width: 600px; }
+        @media (max-width: 768px) { .hero-content p { margin-bottom: 2rem; } }
+
+        .hero-btns { display: flex; gap: 20px; margin-bottom: 3rem; flex-wrap: wrap; }
+        @media (max-width: 768px) { 
+            .hero-btns { flex-direction: column; align-items: stretch; gap: 15px; } 
+            .hero-btns .btn { width: 100%; justify-content: center; } 
+        }
+
+        .hero-stats { display: flex; gap: clamp(20px,3vw,40px); flex-wrap: wrap; }
+        @media (max-width: 992px) { .hero-stats { justify-content: center; } }
+        @media (max-width: 768px) { .hero-stats { gap: 15px; } }
+
+        .stat-item { text-align: center; flex: 1; min-width: 100px; }
+        @media (max-width: 768px) { .stat-item { min-width: 80px; } }
+        .stat-number { font-size: clamp(1.8rem,3vw,2.5rem); font-weight: 800; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; margin-bottom: 5px; }
+        .stat-label { font-size: clamp(0.8rem,1vw,0.9rem); color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; }
+
+        .hero-visual { position: relative; min-height: 400px; }
+        @media (max-width: 992px) { .hero-visual { order: -1; margin-bottom: 60px; min-height: 350px; } }
+        @media (max-width: 576px) { .hero-visual { min-height: 300px; } }
+
+        .floating-card {
+            position: absolute; background: var(--dark-grey); border-radius: var(--border-radius);
+            padding: clamp(20px,2.5vw,25px); box-shadow: var(--shadow); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05); animation: floatCard 8s ease-in-out infinite;
+            width: clamp(250px,20vw,300px);
+        }
+        @keyframes floatCard { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(0.5deg); } }
+        .floating-card:nth-child(1) { top: 0; right: 0; animation-delay: 0s; }
+        .floating-card:nth-child(2) { bottom: 100px; left: 0; animation-delay: 2.5s; }
+        .floating-card:nth-child(3) { bottom: -20px; right: 50px; animation-delay: 5s; }
+        @media (max-width: 992px) {
+            .floating-card { position: relative; margin: 0 auto 20px; width: 100% !important; max-width: 350px; }
+            .floating-card:nth-child(2), .floating-card:nth-child(3) { position: relative; top: auto; bottom: auto; left: auto; right: auto; }
+        }
+        @media (max-width: 576px) { .floating-card { padding: 18px; max-width: 280px; } }
+        @media (max-width: 400px) { .floating-card { max-width: 240px; padding: 16px; } }
+        .floating-card i { font-size: 1.5rem; color: var(--gold); margin-bottom: 15px; }
+        @media (max-width: 576px) { .floating-card i { font-size: 1.3rem; margin-bottom: 10px; } }
+        .floating-card h4 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .floating-card p { font-size: 0.9rem; margin-bottom: 0; }
+
+        /* ---------- ABOUT SECTION ---------- */
+        .about-container { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px,5vw,80px); align-items: center; }
+        @media (max-width: 992px) { .about-container { grid-template-columns: 1fr; text-align: center; } }
+        .about-image { position: relative; }
+        .about-image img { width: 100%; border-radius: var(--border-radius-lg); box-shadow: var(--shadow-lg); }
+        .about-badge {
+            position: absolute; bottom: -30px; right: -30px;
+            background: var(--gold-gradient); color: var(--text-dark);
+            padding: clamp(15px,2vw,25px); border-radius: var(--border-radius);
+            box-shadow: var(--shadow); text-align: center; width: clamp(150px,15vw,200px);
+        }
+        @media (max-width: 992px) { .about-badge { position: relative; bottom: 0; right: 0; margin: 30px auto 0; width: 180px; } }
+        .about-badge .number { font-size: clamp(2rem,4vw,3rem); font-weight: 800; line-height: 1; }
+        .about-badge .text { font-size: clamp(0.9rem,1.2vw,1rem); font-weight: 600; }
+        .about-features { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px,2vw,30px); margin-top: 40px; }
+        @media (max-width: 768px) { .about-features { grid-template-columns: 1fr; gap: 25px; text-align: left; } }
+        .feature-item { display: flex; gap: 15px; }
+        .feature-icon { width: clamp(50px,5vw,60px); height: clamp(50px,5vw,60px); background: var(--dark-grey); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .feature-icon i { font-size: 1.5rem; color: var(--gold); }
+
+        /* ---------- SERVICES SECTION ---------- */
+        .services-grid {
+            max-width: 1400px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: clamp(1.5rem,2vw,2rem);
+        }
+        @media (max-width: 1200px) { .services-grid { grid-template-columns: repeat(2, 1fr); gap: 1.75rem; } }
+        @media (max-width: 768px) { .services-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+        @media (min-width: 577px) and (max-width: 768px) {
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+            .service-card:nth-child(odd):last-child { grid-column: span 2; justify-self: center; max-width: 400px; }
+        }
+
+        .service-card {
+            background: var(--dark-grey); border-radius: 16px;
+            padding: clamp(1.5rem,2vw,2rem); border: 1px solid rgba(212,175,55,0.08);
+            position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            transform: scale(0.98);
+        }
+        @media (max-width: 576px) { .service-card { padding: 1.5rem; } }
+        @media (max-width: 400px) { .service-card { padding: 1.25rem; } }
+        .service-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(212,175,55,0.03) 0%, transparent 100%);
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .service-card:hover { transform: translateY(-6px) scale(1); border-color: var(--gold); box-shadow: 0 15px 40px rgba(212,175,55,0.15); }
+        .service-card:hover::before { opacity: 1; }
+
+        .service-icon {
+            width: clamp(50px,5vw,60px); height: clamp(50px,5vw,60px);
+            background: var(--gold-gradient); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: clamp(1rem,1.5vw,1.5rem); position: relative; z-index: 1;
+            box-shadow: 0 6px 20px rgba(212,175,55,0.2);
+        }
+        .service-icon i { font-size: clamp(1.5rem,2vw,1.8rem); background: var(--text-dark); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        @media (max-width: 576px) { .service-icon { width: 50px; height: 50px; margin-bottom: 1rem; } .service-icon i { font-size: 1.4rem; } }
+        .service-number { position: absolute; top: clamp(1rem,1.5vw,1.5rem); right: clamp(1rem,1.5vw,1.5rem); font-size: clamp(2rem,3vw,2.5rem); font-weight: 800; color: rgba(255,255,255,0.02); line-height: 1; }
+        .service-card h3 { font-size: clamp(1.2rem,1.8vw,1.4rem); font-weight: 700; margin-bottom: 0.75rem; position: relative; z-index: 1; }
+        @media (max-width: 576px) { .service-card h3 { font-size: 1.3rem; } }
+        .service-card p { color: rgba(255,255,255,0.7); line-height: 1.5; margin-bottom: 1rem; font-size: clamp(0.9rem,1.2vw,1rem); position: relative; z-index: 1; }
+
+        .service-list { list-style: none; position: relative; z-index: 1; }
+        .service-list li {
+            padding: clamp(0.4rem,0.5vw,0.5rem) 0; color: rgba(255,255,255,0.7);
+            position: relative; padding-left: clamp(1.25rem,1.5vw,1.5rem);
+            transition: all 0.3s ease; font-size: clamp(0.85rem,1vw,0.9rem);
+        }
+        .service-list li::before { content: '→'; position: absolute; left: 0; color: var(--gold); font-weight: bold; transition: all 0.3s ease; font-size: 0.9em; }
+        .service-list li:hover { color: var(--text-light); padding-left: 1.75rem; }
+        .service-list li:hover::before { left: 0.25rem; }
+        @media (max-width: 576px) { .service-list li { font-size: 0.9rem; padding: 0.35rem 0 0.35rem 1.5rem; } }
+
+        /* ---------- CONTACT SECTION ---------- */
+        .contact-container { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px,5vw,80px); }
+        @media (max-width: 992px) { .contact-container { grid-template-columns: 1fr; } }
+        .contact-info h3 { margin-bottom: 40px; }
+        .contact-details { display: flex; flex-direction: column; gap: clamp(20px,2vw,30px); margin-bottom: 50px; }
+        .contact-detail { display: flex; align-items: flex-start; gap: 20px; }
+        @media (max-width: 576px) { .contact-detail { flex-direction: column; align-items: center; text-align: center; gap: 12px; } }
+        .contact-icon { width: clamp(50px,5vw,60px); height: clamp(50px,5vw,60px); background: rgba(212,175,55,0.1); border-radius: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .contact-icon i { font-size: 1.5rem; color: var(--gold); }
+        .contact-form-container { background: var(--dark-grey); border-radius: var(--border-radius-lg); padding: clamp(30px,4vw,50px); box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.05); }
+        @media (max-width: 768px) { .contact-form-container { padding: 25px; } }
+        @media (max-width: 400px) { .contact-form-container { padding: 20px; } }
+
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; font-weight: 500; color: rgba(255,255,255,0.9); }
+        .form-control {
+            width: 100%; padding: 16px 18px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--border-radius); color: var(--text-light);
+            font-family: 'Inter', sans-serif; font-size: 1rem; transition: var(--transition);
+        }
+        .form-control:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.08); }
+
+        /* SELECT DROPDOWN FIX */
+        select.form-control {
+            appearance: none; -webkit-appearance: none; -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23D4AF37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 18px center;
+            background-size: 16px; padding-right: 50px; background-color: #1A1A1A; color: #FFFFFF;
+        }
+        select.form-control option { background-color: #1A1A1A; color: #FFFFFF; padding: 12px; font-size: 1rem; }
+        select.form-control option:hover,
+        select.form-control option:focus,
+        select.form-control option:active,
+        select.form-control option:checked {
+            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            color: #111111;
+        }
+        @media (max-width: 576px) { select.form-control { background-position: right 14px center; padding-right: 40px; font-size: 0.95rem; } }
+        @supports (-webkit-touch-callout: none) { select.form-control, .form-control { font-size: 16px; } }
+
+        /* ---------- FOOTER ---------- */
+        footer { background-color: var(--dark-black); padding: clamp(60px,8vw,100px) 0 40px; position: relative; }
+        .footer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(30px,4vw,60px); margin-bottom: 60px; }
+        @media (max-width: 768px) { .footer-content { grid-template-columns: 1fr; text-align: center; } }
+        .footer-logo { margin-bottom: 25px; }
+        .footer-logo h2 { margin-bottom: 10px; }
+        .footer-column h3 { font-size: 1.5rem; margin-bottom: 30px; position: relative; padding-bottom: 15px; }
+        .footer-column h3::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 3px; background: var(--gold-gradient); }
+        @media (max-width: 768px) { .footer-column h3::after { left: 50%; transform: translateX(-50%); } }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 15px; }
+        .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; transition: var(--transition); display: flex; align-items: center; gap: 10px; }
+        @media (max-width: 768px) { .footer-links a { justify-content: center; } }
+        .footer-links a:hover { color: var(--gold); transform: translateX(5px); }
+        .social-links { display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
+        @media (max-width: 768px) { .social-links { justify-content: center; } }
+        .social-link { width: clamp(40px,5vw,50px); height: clamp(40px,5vw,50px); background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-light); text-decoration: none; transition: var(--transition); }
+        .social-link:hover { background: var(--gold-gradient); color: var(--text-dark); transform: translateY(-5px); }
+        .copyright { text-align: center; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); font-size: 0.9rem; }
+
+        /* ---------- ANIMATIONS ---------- */
+        .animate-on-scroll { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .animate-on-scroll.animated { opacity: 1; transform: translateY(0); }
+
+        /* ---------- UTILITY ---------- */
+        @media (max-width: 400px) {
+            .container { padding: 0 16px; }
+            .logo-text h1 { font-size: 1.1rem; }
+            .logo-text span { font-size: 0.65rem; }
+            .header-actions .btn { padding: 7px 14px; font-size: 0.8rem; }
+            .btn { padding: 12px 20px; font-size: 0.9rem; }
+            .stat-number { font-size: 1.5rem; }
+            .stat-label { font-size: 0.75rem; }
+            .services-grid { gap: 1.25rem; }
+        }
+        @media (max-height: 600px) and (orientation: landscape) {
+            nav { max-height: 80vh; overflow-y: auto; }
+            .hero-content h1 { font-size: clamp(1.8rem,4vw,2.5rem); }
+        }
+        @media (max-width: 576px) { .orb-1, .orb-2, .orb-3 { opacity: 0.15; } }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+    <div id="cursor-dot"></div>
+
+    <!-- Background Elements -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <!-- INLINE SVG - NO EXTERNAL FILE NEEDED -->
+                <div class="logo-svg">
+                    <svg width="60" height="75" viewBox="0 0 60 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="60" height="75" rx="12" fill="url(#goldGradient)"/>
+                        <text x="30" y="45" font-family="Inter, sans-serif" font-weight="800" font-size="28" text-anchor="middle" fill="#111111">CV</text>
+                        <defs>
+                            <linearGradient id="goldGradient" x1="0" y1="0" x2="60" y2="75" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#D4AF37"/>
+                                <stop offset="1" stop-color="#F4D03F"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1 class="gold-text">CVLS</h1>
+                    <span>Software & Digital Solutions</span>
+                </div>
+            </div>
+            
+            <nav id="mainNav">
+                <ul>
+                    <li><a href="#home" class="active">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+            
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="window.location.href='#contact'">Get Quote</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container hero-container">
+            <div class="hero-content animate-on-scroll">
+                <h1>Transform Your Business With Digital Excellence</h1>
+                <p>CVLS delivers cutting-edge software solutions and strategic digital marketing services. Based in Gaborone, Botswana with a global vision to empower businesses worldwide.</p>
+                
+                <div class="hero-btns">
+                    <a href="#services" class="btn"><i class="fas fa-rocket"></i> Explore Services</a>
+                    <a href="#contact" class="btn btn-outline"><i class="fas fa-calendar-alt"></i> Schedule Consultation</a>
+                </div>
+                
+                <div class="hero-stats">
+                    <div class="stat-item"><div class="stat-number">50+</div><div class="stat-label">Projects Completed</div></div>
+                    <div class="stat-item"><div class="stat-number">100%</div><div class="stat-label">Client Satisfaction</div></div>
+                    <div class="stat-item"><div class="stat-number">24/7</div><div class="stat-label">Support</div></div>
+                </div>
+            </div>
+            
+            <div class="hero-visual">
+                <div class="floating-card animate-on-scroll" style="animation-delay: 0s;">
+                    <i class="fas fa-code"></i>
+                    <h4>Custom Software</h4>
+                    <p>Tailored solutions for your unique business needs</p>
+                </div>
+                <div class="floating-card animate-on-scroll" style="animation-delay: 2.5s;">
+                    <i class="fas fa-chart-line"></i>
+                    <h4>Digital Marketing</h4>
+                    <p>Boost your online presence with strategic campaigns</p>
+                </div>
+                <div class="floating-card animate-on-scroll" style="animation-delay: 5s;">
+                    <i class="fas fa-cloud"></i>
+                    <h4>Cloud Solutions</h4>
+                    <p>Scalable infrastructure for growing businesses</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container about-container">
+            <div class="about-image animate-on-scroll">
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="CVLS Team Collaboration" loading="lazy">
+                <div class="about-badge">
+                    <div class="number">5+</div>
+                    <div class="text">Years of Excellence</div>
+                </div>
+            </div>
+            
+            <div class="about-content animate-on-scroll">
+                <h2>About <span class="gold-text">CVLS</span></h2>
+                <p>Founded in the heart of Gaborone, Botswana, CVLS has grown from a local startup to an internationally recognized provider of premium software and digital solutions.</p>
+                <p>Our team combines deep technical expertise with creative marketing strategies to deliver comprehensive digital transformation services that drive measurable business results.</p>
+                <p>We pride ourselves on understanding the unique challenges and opportunities in both African and global markets, allowing us to create solutions that are culturally relevant yet globally competitive.</p>
+                
+                <div class="about-features">
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-globe-africa"></i></div>
+                        <div><h4>Local Expertise</h4><p>Deep understanding of African business landscape</p></div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-award"></i></div>
+                        <div><h4>Quality Focus</h4><p>Industry-best practices and standards</p></div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-handshake"></i></div>
+                        <div><h4>Partnership Approach</h4><p>We become an extension of your team</p></div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                        <div><h4>24/7 Support</h4><p>Round-the-clock technical assistance</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="services-header animate-on-scroll">
+                <h2>Our <span class="gold-text">Services</span></h2>
+                <p class="section-subtitle">We offer a comprehensive suite of digital solutions designed to elevate your business in today's competitive landscape.</p>
+            </div>
+            
+            <div class="services-grid">
+                <!-- Service cards remain exactly the same -->
+                <div class="service-card animate-on-scroll">
+                    <div class="service-number">01</div>
+                    <div class="service-icon"><i class="fas fa-laptop-code"></i></div>
+                    <h3>Custom Software Development</h3>
+                    <p>Bespoke software solutions engineered to solve your specific business challenges, streamline operations, and drive growth.</p>
+                    <ul class="service-list">
+                        <li>Enterprise Applications</li><li>CRM & ERP Systems</li><li>Business Process Automation</li>
+                        <li>API Development & Integration</li><li>Progressive Web Applications</li>
+                    </ul>
+                </div>
+                <div class="service-card animate-on-scroll">
+                    <div class="service-number">02</div>
+                    <div class="service-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Digital Marketing</h3>
+                    <p>Data-driven marketing strategies that increase brand visibility, generate leads, and maximize your digital ROI.</p>
+                    <ul class="service-list">
+                        <li>SEO & Content Strategy</li><li>Social Media Management</li><li>PPC & Conversion Optimization</li>
+                        <li>Email Marketing Automation</li><li>Analytics & Optimization</li>
+                    </ul>
+                </div>
+                <div class="service-card animate-on-scroll">
+                    <div class="service-number">03</div>
+                    <div class="service-icon"><i class="fas fa-globe"></i></div>
+                    <h3>Web Development</h3>
+                    <p>High-performance websites and web applications with exceptional user experiences across all devices and platforms.</p>
+                    <ul class="service-list">
+                        <li>Responsive Design</li><li>E-commerce Solutions</li><li>Progressive Web Apps</li>
+                        <li>Content Management Systems</li><li>Performance Optimization</li>
+                    </ul>
+                </div>
+                <div class="service-card animate-on-scroll">
+                    <div class="service-number">04</div>
+                    <div class="service-icon"><i class="fas fa-mobile-alt"></i></div>
+                    <h3>Mobile App Development</h3>
+                    <p>Cross-platform mobile applications that engage your customers and extend your business reach.</p>
+                    <ul class="service-list">
+                        <li>iOS & Android Development</li><li>React Native & Flutter</li><li>App Store Optimization</li>
+                        <li>Mobile UI/UX Design</li><li>App Maintenance & Support</li>
+                    </ul>
+                </div>
+                <div class="service-card animate-on-scroll">
+                    <div class="service-number">05</div>
+                    <div class="service-icon"><i class="fas fa-cloud"></i></div>
+                    <h3>Cloud Solutions</h3>
+                    <p>Secure, scalable cloud infrastructure and migration services to optimize your business operations.</p>
+                    <ul class="service-list">
+                        <li>Cloud Migration</li><li>Multi-Cloud Architecture</li><li>DevOps & CI/CD</li>
+                        <li>Cloud Security & Compliance</li><li>Disaster Recovery</li>
+                    </ul>
+                </div>
+                <div class="service-card animate-on-scroll">
+                    <div class="service-number">06</div>
+                    <div class="service-icon"><i class="fas fa-lightbulb"></i></div>
+                    <h3>IT Consulting</h3>
+                    <p>Strategic technology advisory services to help you make informed decisions and maximize your IT investments.</p>
+                    <ul class="service-list">
+                        <li>Digital Transformation</li><li>Technology Roadmapping</li><li>Security & Compliance</li>
+                        <li>IT Strategy & Planning</li><li>System Integration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <h2 class="animate-on-scroll">Contact <span class="gold-text">CVLS</span></h2>
+            <p class="section-subtitle animate-on-scroll">Ready to transform your business? Get in touch with our team for a free consultation.</p>
+            
+            <div class="contact-container">
+                <div class="contact-info animate-on-scroll">
+                    <h3>Let's Build Something Great Together</h3>
+                    <p>Whether you're looking to develop a new software solution, enhance your digital marketing, or need strategic IT consulting, our team is ready to help you achieve your goals.</p>
+                    
+                    <div class="contact-details">
+                        <div class="contact-detail">
+                            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <div><h4>Our Location</h4><p>Gaborone, Botswana</p><p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Serving clients internationally</p></div>
+                        </div>
+                        <div class="contact-detail">
+                            <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                            <div><h4>Email Us</h4><p>info@cvls.co.bw</p><p>sales@cvls.co.bw</p></div>
+                        </div>
+                        <div class="contact-detail">
+                            <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                            <div><h4>Call Us</h4><p>+267 XXX XXX XXX</p><p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Mon-Fri: 8AM-6PM | Sat: 9AM-1PM</p></div>
+                        </div>
+                    </div>
+                    
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                
+                <div class="contact-form-container animate-on-scroll">
+                    <form id="contactForm">
+                        <div class="form-group"><label for="name">Full Name *</label><input type="text" id="name" class="form-control" required></div>
+                        <div class="form-group"><label for="email">Email Address *</label><input type="email" id="email" class="form-control" required></div>
+                        <div class="form-group"><label for="company">Company</label><input type="text" id="company" class="form-control"></div>
+                        <div class="form-group">
+                            <label for="service">Service Interested In</label>
+                            <select id="service" class="form-control">
+                                <option value="">Select a service</option>
+                                <option value="software">Custom Software Development</option>
+                                <option value="web">Web Development</option>
+                                <option value="mobile">Mobile App Development</option>
+                                <option value="marketing">Digital Marketing</option>
+                                <option value="cloud">Cloud Solutions</option>
+                                <option value="consulting">IT Consulting</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label for="message">Project Details *</label><textarea id="message" class="form-control" rows="5" required></textarea></div>
+                        <button type="submit" class="btn" style="width: 100%;"><i class="fas fa-paper-plane"></i> Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <div class="footer-logo"><h2 class="gold-text">CVLS</h2><p style="color: rgba(255,255,255,0.7); margin-top: 10px;">Transforming businesses through innovative digital solutions since 2021.</p></div>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#about"><i class="fas fa-chevron-right"></i> About Us</a></li>
+                        <li><a href="#services"><i class="fas fa-chevron-right"></i> Services</a></li>
+                        <li><a href="#contact"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Our Services</h3>
+                    <ul class="footer-links">
+                        <li><a href="#services"><i class="fas fa-chevron-right"></i> Software Development</a></li>
+                        <li><a href="#services"><i class="fas fa-chevron-right"></i> Digital Marketing</a></li>
+                        <li><a href="#services"><i class="fas fa-chevron-right"></i> Web Development</a></li>
+                        <li><a href="#services"><i class="fas fa-chevron-right"></i> Mobile Apps</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Newsletter</h3>
+                    <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">Subscribe to our newsletter for the latest updates and insights.</p>
+                    <div class="form-group" style="margin-bottom: 20px;"><input type="email" class="form-control" placeholder="Your email address"></div>
+                    <button class="btn" style="width: 100%;">Subscribe</button>
+                </div>
+            </div>
+            <div class="copyright"><p>&copy; 2026 CVLS Software & Digital Solutions. All Rights Reserved. | Serving clients worldwide</p></div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        (function() {
+            const cursor = document.getElementById('cursor');
+            const cursorDot = document.getElementById('cursor-dot');
+            
+            if (cursor && cursorDot && window.innerWidth > 768) {
+                document.addEventListener('mousemove', function(e) {
+                    cursor.style.left = e.clientX + 'px';
+                    cursor.style.top = e.clientY + 'px';
+                    cursorDot.style.left = e.clientX + 'px';
+                    cursorDot.style.top = e.clientY + 'px';
+                });
+
+                document.querySelectorAll('a, button, .service-card, .feature-item, .contact-detail, .social-link, .footer-links a').forEach(function(el) {
+                    el.addEventListener('mouseenter', function() {
+                        cursor.style.transform = 'scale(1.5)';
+                        cursor.style.borderColor = 'var(--gold-light)';
+                    });
+                    el.addEventListener('mouseleave', function() {
+                        cursor.style.transform = 'scale(1)';
+                        cursor.style.borderColor = 'var(--gold)';
+                    });
+                });
+            }
+        })();
+
+        // Mobile Menu
+        (function() {
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const nav = document.getElementById('mainNav');
+            
+            if (mobileBtn && nav) {
+                mobileBtn.addEventListener('click', function() {
+                    nav.classList.toggle('active');
+                    const icon = mobileBtn.querySelector('i');
+                    if (icon) {
+                        icon.className = nav.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+                    }
+                });
+            }
+            
+            // Close menu when clicking links
+            const navLinks = document.querySelectorAll('nav a');
+            navLinks.forEach(function(link) {
+                link.addEventListener('click', function() {
+                    if (nav && nav.classList.contains('active')) {
+                        nav.classList.remove('active');
+                        const icon = mobileBtn?.querySelector('i');
+                        if (icon) icon.className = 'fas fa-bars';
+                    }
+                    
+                    navLinks.forEach(function(l) { l.classList.remove('active'); });
+                    this.classList.add('active');
+                });
+            });
+        })();
+
+        // Form Submission
+        (function() {
+            const form = document.getElementById('contactForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const btn = this.querySelector('button[type="submit"]');
+                    if (!btn) return;
+                    
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                    btn.style.opacity = '0.7';
+                    
+                    setTimeout(function() {
+                        btn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
+                        btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                        
+                        setTimeout(function() {
+                            form.reset();
+                            btn.innerHTML = originalText;
+                            btn.style.opacity = '1';
+                            btn.style.background = '';
+                        }, 2000);
+                    }, 1500);
+                });
+            }
+        })();
+
+        // Scroll Animations
+        (function() {
+            function animateOnScroll() {
+                document.querySelectorAll('.animate-on-scroll').forEach(function(el) {
+                    if (el.getBoundingClientRect().top < window.innerHeight - 100) {
+                        el.classList.add('animated');
+                    }
+                });
+            }
+            
+            window.addEventListener('scroll', animateOnScroll);
+            window.addEventListener('load', animateOnScroll);
+            
+            // Service Cards Observer
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -100px 0px' });
+            
+            document.querySelectorAll('.service-card').forEach(function(card, index) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                card.style.transitionDelay = (index * 0.1) + 's';
+                observer.observe(card);
+            });
+            
+            document.querySelectorAll('.feature-item, .contact-detail, .floating-card').forEach(function(el) {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                observer.observe(el);
+            });
+        })();
+
+        // Header Scroll Effect
+        (function() {
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('header');
+                if (!header) return;
+                
+                if (window.scrollY > 100) {
+                    header.style.backgroundColor = 'rgba(10, 10, 10, 0.98)';
+                    header.style.backdropFilter = 'blur(20px)';
+                } else {
+                    header.style.backgroundColor = 'rgba(10, 10, 10, 0.95)';
+                    header.style.backdropFilter = 'blur(10px)';
+                }
+            });
+        })();
+
+        // Smooth Scroll
+        (function() {
+            document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const target = document.querySelector(targetId);
+                    if (target) {
+                        window.scrollTo({
+                            top: target.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
